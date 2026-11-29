@@ -1,681 +1,202 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AuraNodes | Every Node Has an Aura · 4,096 on Ink</title>
-  <meta name="description" content="What would a computer node look like if it had an aura? AuraNodes: 4,096 generative, perfectly looping auras across 26 nodes and 5 network tiers, on Kraken's Ink L2. Mint live.">
-  <link rel="icon" type="image/png" sizes="64x64" href="/assets/nodes/favicon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/nodes/favicon-32.png">
-  <link rel="apple-touch-icon" href="/assets/nodes/apple-touch-icon.png">
-  <meta name="theme-color" content="#050506">
-  <meta property="og:title" content="AuraNodes · Every node has an aura">
-  <meta property="og:description" content="4,096 generative auras · 26 nodes · 5 network tiers · on Ink.">
-  <meta property="og:image" content="https://auranodes.ink/assets/nodes/og.webp">
-  <meta name="twitter:card" content="summary_large_image">
-  
-  <!-- Fonts & Tailwind -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <!-- compiled Tailwind (rebuild: see tailwind.config.js) + the icons this site uses -->
-  <link rel="stylesheet" href="https://www.auranodes.ink/assets/site.css">
-  <link rel="stylesheet" href="https://www.auranodes.ink/assets/aura.css">
-  <script src="/assets/icons.js"></script>
+<meta charset="UTF-8">
+<style>
+  @import url('https://googleapis.com');
 
+  .milo-wl-container {
+    max-width: 520px;
+    margin: 20px auto;
+    padding: 28px 24px;
+    background-color: #0b0e14;
+    border: 4px solid #0052FF;
+    box-shadow: 6px 6px 0px #0052FF;
+    font-family: 'Space Mono', monospace;
+    color: #ffffff;
+    text-align: center;
+    box-sizing: border-box;
+  }
 
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-    html, body {
-      overflow-x: hidden;
-      max-width: 100vw;
-      width: 100%;
-    }
-    body {
-      background-color: #050506;
-      color: #f3f4f6;
-    }
-    .glass-panel {
-      background: rgba(16, 13, 31, 0.65);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(139, 92, 246, 0.18);
-    }
-    .glass-panel-interactive {
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .glass-panel-interactive:hover {
-      border-color: rgba(167, 139, 250, 0.45);
-      box-shadow: 0 10px 35px -10px rgba(112, 56, 255, 0.35);
-    }
-    .text-gradient-ink {
-      background: linear-gradient(135deg, #ffffff 0%, #d8b4fe 40%, #7038ff 85%, #00f2fe 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .text-gradient-subtle {
-      background: linear-gradient(180deg, #ffffff 20%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .liquid-mesh {
-      position: absolute;
-      inset: 0;
-      background: 
-        radial-gradient(circle at 18% 22%, rgba(112, 56, 255, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 82% 78%, rgba(88, 29, 232, 0.18) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(0, 242, 254, 0.08) 0%, transparent 40%);
-      filter: blur(80px);
-      pointer-events: none;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.6; transform: scale(1); }
-      50% { opacity: 0.95; transform: scale(1.05); }
-    }
-    .animate-pulse-glow {
-      animation: pulseGlow 5s ease-in-out infinite;
-    }
-    /* Smooth natural scrolling */
-    html {
-      scroll-behavior: smooth;
-    }
-    /* Custom scrollbar when needed */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #05040a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2e1d5e;
-      border-radius: 9999px;
-    }
-  </style>
-  <style>
-    /* ---- Aura Room ---- */
-    .ar-stage { position: relative; z-index: 0; isolation: isolate; width: 100%; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; background: #030207; border: 1px solid rgba(255,255,255,.08); perspective: calc(var(--W) * .62); perspective-origin: 50% 46%; }
-    .ar-room { position: absolute; inset: 0; transform-style: preserve-3d; animation: ar-sway 18s ease-in-out infinite; }
-    @keyframes ar-sway { 0%, 100% { transform: rotateY(-2.2deg); } 50% { transform: rotateY(2.2deg); } }
-    .ar-wall, .ar-floor, .ar-ceil { position: absolute; transform-style: preserve-3d; }
-    .ar-back  { left: 0; top: 0; width: var(--W); height: var(--H); transform: translateZ(calc(var(--D) * -1)); }
-    .ar-left  { left: 0; top: 0; width: var(--D); height: var(--H); transform-origin: left center; transform: rotateY(90deg); }
-    .ar-right { right: 0; top: 0; width: var(--D); height: var(--H); transform-origin: right center; transform: rotateY(-90deg); }
-    .ar-floor { left: 0; bottom: 0; width: var(--W); height: var(--D); transform-origin: bottom center; transform: rotateX(90deg); background: radial-gradient(60% 70% at 50% 0%, rgba(112,56,255,.32), transparent 70%), linear-gradient(0deg, #05030a, #120a24); }
-    .ar-floor::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: calc(var(--W) / 10) calc(var(--W) / 10); }
-    .ar-ceil  { left: 0; top: 0; width: var(--W); height: var(--D); transform-origin: top center; transform: rotateX(-90deg); background: #040208; }
-    .ar-ceil i { position: absolute; border: 3px solid #f5d0fe; border-radius: 4px; box-shadow: 0 0 16px #e879f9, inset 0 0 16px rgba(232,121,249,.5); }
-    .ar-wall { background: linear-gradient(180deg, #120a26 0%, #1d0f3a 42%, #241148 58%, #0b0716 100%); box-shadow: inset 0 0 calc(var(--W) * .08) rgba(0,0,0,.85); }
-    .ar-wall::before, .ar-wall::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: #e879f9; box-shadow: 0 0 14px #e879f9, 0 0 34px rgba(232,121,249,.6); }
-    .ar-wall::before { top: 8%; } .ar-wall::after { bottom: 10%; background: #7038ff; box-shadow: 0 0 14px #7038ff, 0 0 34px rgba(112,56,255,.6); }
-    .ar-lane { position: absolute; left: 0; right: 0; top: 13%; height: 14%; overflow: hidden; pointer-events: none; }
-    .ar-run { position: absolute; top: 0; left: 0; white-space: nowrap; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: calc(var(--H) * .115); line-height: calc(var(--H) * .14); color: rgba(245,208,254,.9); text-shadow: 0 0 18px rgba(232,121,249,.8); margin-left: calc(var(--off) * -1); animation: ar-run var(--dur, 40s) linear infinite; }
-    .ar-run span { color: #22d3ee; text-shadow: 0 0 18px rgba(34,211,238,.9); }
-    @keyframes ar-run { to { transform: translateX(calc(var(--tw, 2000px) * -1)); } }
-    .ar-screen { position: absolute; top: 34%; height: 44%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #000; border: 2px solid rgba(196,181,253,.55); box-shadow: 0 0 22px rgba(112,56,255,.6), 0 0 60px rgba(112,56,255,.25); transition: box-shadow .25s, border-color .25s; }
-    .ar-screen:hover { border-color: #22d3ee; box-shadow: 0 0 26px rgba(34,211,238,.8), 0 0 70px rgba(34,211,238,.35); }
-    .ar-screen video, .ar-screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ar-screen label { position: absolute; left: 6px; bottom: 5px; font: 600 calc(var(--H) * .018) 'JetBrains Mono', monospace; color: #fff; text-shadow: 0 1px 4px #000; letter-spacing: .06em; pointer-events: none; }
-    .ar-screen.ar-secret { cursor: default; }
-    .ar-screen.ar-secret img { filter: blur(14px) brightness(.55) saturate(1.3); transform: scale(1.2); }
-    .ar-screen.ar-secret b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px; font: 600 calc(var(--H) * .022) 'JetBrains Mono', monospace; letter-spacing: .14em; color: #22d3ee; text-shadow: 0 0 10px rgba(34,211,238,.9); }
-    .ar-screen.ar-secret b small { color: #8f8aa6; letter-spacing: .08em; font-size: .8em; }
-    .ar-big { height: 54%; top: 30%; }
-    .ar-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(80% 80% at 50% 50%, transparent 55%, rgba(0,0,0,.65)); }
-    .ar-flat { display: none; }
-    @media (max-width: 767px) {
-      .ar-stage { display: none; }
-      .ar-flat { display: block; }
-      .ar-flat-lane { position: relative; overflow: hidden; height: 34px; margin: 0 -16px 14px; }
-      .ar-flat-lane .ar-run { font-size: 15px; line-height: 34px; }
-      .ar-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 14px; margin: 0 -16px; scrollbar-width: none; }
-      .ar-row::-webkit-scrollbar { display: none; }
-      .ar-row .ar-card { flex: 0 0 min(64vw, 260px); scroll-snap-align: center; position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden;
-                         border: 1px solid rgba(196,181,253,.45); background: #000; box-shadow: 0 0 22px rgba(112,56,255,.45); }
-      .ar-row .ar-card video, .ar-row .ar-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .ar-row .ar-card img { filter: blur(12px) brightness(.55) saturate(1.3); transform: scale(1.15); }
-      .ar-row .ar-card label { position: absolute; left: 10px; bottom: 8px; font: 600 12px 'JetBrains Mono', monospace; color: #fff; text-shadow: 0 1px 4px #000; }
-      .ar-row .ar-card b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 12px 'JetBrains Mono', monospace; letter-spacing: .14em; color: #22d3ee; text-shadow: 0 0 10px rgba(34,211,238,.9); }
-    }
-    @media (prefers-reduced-motion: reduce) { .ar-flat-lane .ar-run { animation: none !important; } }
-    /* reduced motion: room sway and text stop */
-    @media (prefers-reduced-motion: reduce) {  .ar-room, .ar-run { animation: none !important; } }
-  </style>
-  <style>
-    /* shared nav + mobile mint bar (2026-10-22 restructure) */
-    html { scroll-padding-top: 92px; }
-    .nav-link { padding: 6px 12px; border-radius: 10px; color: #cbd5e1; font-weight: 500; transition: all .2s; white-space: nowrap; }
-    .nav-link:hover { color: #fff; background: rgba(255,255,255,.06); }
-    .nav-link.active { color: #fff; background: rgba(112,56,255,.22); box-shadow: inset 0 0 0 1px rgba(139,92,246,.35); }
-    .nav-link.hot, .nav-link.hot.active { color: #1a1206; background: linear-gradient(180deg,#ffd27a,#ffab3d); box-shadow: 0 0 0 1px rgba(255,190,90,.6), 0 4px 18px -6px rgba(255,170,60,.6); font-weight: 600; }
-    .nav-link.hot:hover { color: #1a1206; background: linear-gradient(180deg,#ffdc92,#ffb957); }
-    .menu-link.hot, .menu-link.hot.active { color: #1a1206; background: linear-gradient(180deg,#ffd27a,#ffab3d); font-weight: 600; }
-    .menu-link.hot i { color: #1a1206 !important; }
-    .menu-link { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; color: #e5e7eb; font-weight: 500; }
-    .menu-link:hover, .menu-link.active { background: rgba(112,56,255,.18); color: #fff; }
-    #mint-bar { transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .35s; }
-    #mint-bar.hide { transform: translateY(140%); opacity: 0; pointer-events: none; }
-    @media (max-width: 1023px) { body { padding-bottom: 84px; } }
-  </style>
+  .milo-wl-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #ffffff;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .milo-wl-subtitle {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+
+  .milo-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .milo-wl-input {
+    width: 100%;
+    padding: 14px;
+    background-color: #161b26;
+    border: 2px solid #334155;
+    color: #ffffff;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .milo-wl-input:focus {
+    border-color: #0052FF;
+  }
+
+  .milo-wl-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #0052FF;
+    border: none;
+    color: #ffffff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0033a0;
+    transition: all 0.1s ease;
+  }
+
+  .milo-wl-btn:hover {
+    background-color: #1a66ff;
+  }
+
+  .milo-wl-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0033a0;
+  }
+
+  .milo-result-box {
+    margin-top: 20px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+    border: 2px solid;
+  }
+
+  .result-gtd {
+    background-color: rgba(16, 185, 129, 0.12);
+    border-color: #10b981;
+    color: #34d399;
+  }
+
+  .result-fcfs {
+    background-color: rgba(59, 130, 246, 0.12);
+    border-color: #3b82f6;
+    color: #60a5fa;
+  }
+
+  .result-none {
+    background-color: rgba(239, 68, 68, 0.12);
+    border-color: #ef4444;
+    color: #f87171;
+  }
+
+  .milo-share-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: bold;
+    font-size: 12px;
+    text-decoration: none;
+    border: 2px solid #000000;
+    cursor: pointer;
+  }
+
+  .milo-share-btn:hover {
+    background-color: #e2e8f0;
+  }
+</style>
 </head>
+<body>
 
-
-<body data-page="home" class="au-theme au-pre min-h-screen w-full flex flex-col font-sans relative antialiased">
-
-    <!-- TOP NAVIGATION (sticky; same on every page; styles in assets/aura.css) -->
-  <header id="site-nav" class="au au-nav">
-    <div class="bar">
-      <a href="/" class="brand" aria-label="AuraNodes home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg> AuraNodes</a>
-      <nav class="links" aria-label="Sections">
-        <a data-nav="mint" href="/#mint" class="hot">Mint</a>
-        <a data-nav="listen" href="/listen">Listen</a>
-        <a data-nav="network" href="/network">The Network</a>
-        <a data-nav="aftermint" href="/#aftermint" class="hot">AfterMint</a>
-      </nav>
-      <div class="right">
-        <a class="ico" href="https://t.me/auranodesmonitor" target="_blank" rel="noopener noreferrer" aria-label="NodesGrid Monitoring on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
-        <a class="ico" href="https://twitter.com/inkednodes" target="_blank" rel="noopener noreferrer" aria-label="AuraNodes on X"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-        <a class="au-pill au-pill-amber" href="https://opensea.io/collection/auranodes" target="_blank" rel="noopener noreferrer">Mint <span class="au-chip"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
-        <button id="nav-toggle" type="button" class="burger" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
-      </div>
-      <div id="nav-menu" class="menu hidden">
-        <a data-nav="mint" href="/#mint" class="hot">Mint<span>→</span></a>
-        <a data-nav="listen" href="/listen">Listen<span>→</span></a>
-        <a data-nav="network" href="/network">The Network<span>→</span></a>
-        <a href="/network#node-codex" class="sub">Codex · all 26 nodes<span>→</span></a>
-        <a href="/network#tiers" class="sub">Tiers<span>→</span></a>
-        <a href="/network#community" class="sub">NodesGrid chat<span>→</span></a>
-        <a data-nav="aftermint" href="/#aftermint" class="hot">AfterMint<span>→</span></a>
-        <div class="soc">
-          <a href="https://t.me/auranodesmonitor" target="_blank" rel="noopener noreferrer"><span style="width:15px;display:inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></span>NodesGrid Monitoring</a>
-          <a href="https://twitter.com/inkednodes" target="_blank" rel="noopener noreferrer"><span style="width:14px;display:inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>@inkednodes</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <script>
-    // old share/checker links (/?n=…, /?w=…) live on /network now
-    if (/[?&](n|w)=/.test(location.search)) location.replace('/network' + location.search);
-    if (location.hash === '#community') location.replace('/network#community');   // the Telegram section lives on The Network now
-  </script>
-  <!-- HERO: "Unmute" (muted grey node → tap → colour, its own voice, a live waveform). Styles: assets/aura.css · logic: assets/aura-home.js -->
-  <main id="mint" class="au">
-    <div class="au-wrap au-hero">
-      <div class="au-copy">
-        <div class="au-eyebrow au-mono au-rise"><span class="au-dot ping" aria-hidden="true"></span>Mint live on Ink · closes Dec 1</div>
-        <h1 class="au-h1 au-rise"><span class="au-ln">Every node</span><span class="au-ln">has an aura.</span><span class="au-ln">Now <em class="au-em">hear</em> it.</span></h1>
-        <p class="au-sub au-rise">4,096 generative loops across 26 nodes. Each is tuned to its own note in one 432&nbsp;Hz scale, so any mix of them stays in harmony.</p>
-        <div class="au-scope au-rise" aria-hidden="true"><span class="au-mono" id="au-scopeLbl">Muted</span><canvas id="au-scope"></canvas></div>
-        <div class="au-ctas au-rise">
-          <a id="main-mint-btn" class="au-pill au-pill-amber" href="https://opensea.io/collection/auranodes" target="_blank" rel="noopener noreferrer">Mint a node · 0.00111 ETH
-            <span class="au-chip"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
-          <a class="au-pill au-pill-ghost" href="/listen">Hear any node →</a>
-        </div>
-      </div>
-
-      <div class="au-stage au-rise" id="au-stage">
-        <div class="au-tint"><video id="au-vA" muted playsinline loop preload="auto" aria-hidden="true"></video><video id="au-vB" muted playsinline loop preload="auto" aria-hidden="true"></video></div>
-        <div class="au-ring" aria-hidden="true"></div>
-        <button class="au-unmute au-glass" id="au-unmute" type="button" aria-pressed="false"><span class="ic" id="au-ic"></span><span id="au-ulbl">Unmute the network</span></button>
-        <div class="au-caption au-mono">
-          <button class="au-step" id="au-prev" type="button" aria-label="Previous node"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2 4 7l5 5"/></svg></button>
-          <span id="au-cap"><b>#12</b></span>
-          <button class="au-step" id="au-next" type="button" aria-label="Next node"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 2l5 5-5 5"/></svg></button>
-        </div>
-      </div>
-
-      <div class="au-strip au-rise">
-        <div><div class="k au-mono">Minted</div><div class="v"><b class="au-js-minted">1,766</b> of 4,096 nodes</div><div class="au-bar"><i id="au-bar"></i></div></div>
-        <div><div class="k au-mono">Mint closes</div><div class="v"><b id="au-cd">Dec 1</b></div></div>
-        <div class="r"><div class="k au-mono">Dec 1 airdrop</div><div class="v">Every unminted node goes to the people who minted.</div></div>
-      </div>
-    </div>
-  </main>
-
-  <!-- CHECK TEASER: quick lookup + the latest mints; the full checker lives on /network -->
-  <section id="check-teaser" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-white/[0.08]">
-    <div class="glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden">
-      <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-ink-500/15 blur-3xl pointer-events-none"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center relative">
-        <div class="lg:col-span-5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ink-500/15 border border-ink-500/30 text-ink-300 text-xs font-mono mb-3 tracking-wide">
-            <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span></span>
-            <span>REVEALED ON MINT</span>
-          </div>
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">See any minted <span class="text-gradient-ink">AuraNode.</span></h2>
-          <p class="text-gray-300 text-sm sm:text-base mt-2 mb-5">OpenSea keeps the art hidden until sell-out. Look up a token number, or paste a wallet to see everything it holds.</p>
-          <form id="teaser-form" class="flex gap-2">
-            <input id="teaser-input" type="text" inputmode="text" autocomplete="off" placeholder="Token # or wallet (0x…)"
-              class="flex-1 min-w-0 px-4 py-3.5 rounded-xl bg-black/50 border border-white/10 focus:border-ink-400/60 focus:outline-none text-white font-mono text-base placeholder:text-gray-500">
-            <button class="px-5 py-3.5 rounded-xl bg-gradient-to-r from-ink-500 via-ink-400 to-ink-500 hover:from-ink-400 hover:to-ink-300 text-white font-display font-bold transition-all shadow-lg hover:shadow-ink-glow">Reveal</button>
-          </form>
-          <a href="/network" class="inline-flex items-center gap-1.5 mt-4 text-sm font-mono text-ink-300 hover:text-white">Open the full checker<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
-        </div>
-        <div class="lg:col-span-7">
-          <div class="flex items-center justify-between mb-3">
-            <div class="font-display font-bold text-white flex items-center gap-2"><i data-lucide="radio" class="w-4 h-4 text-emerald-300"></i>Just minted</div>
-            <div class="font-mono text-xs text-gray-400"><span class="js-supply">…</span> / 4,096</div>
-          </div>
-          <div id="latest-mints" class="grid grid-cols-4 gap-2 sm:gap-3"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <script>
-    (() => {
-      const go = (v) => {
-        v = v.trim();
-        if (/^0x[0-9a-fA-F]{40}$/.test(v)) location.href = `/network?w=${v.toLowerCase()}`;
-        else if (/^#?\d{1,4}$/.test(v)) location.href = `/network?n=${v.replace('#', '')}`;
-      };
-      document.getElementById('teaser-form').addEventListener('submit', (e) => { e.preventDefault(); go(document.getElementById('teaser-input').value); });
-      let shownFor = 0;
-      document.addEventListener('supply', (e) => {
-        const top = e.detail.minted;
-        if (top === shownFor) return;
-        shownFor = top;
-        const ids = Array.from({ length: 8 }, (_, k) => top - k).filter((i) => i >= 1);
-        document.getElementById('latest-mints').innerHTML = ids.map((id) => `
-          <a href="/network?n=${id}" class="group block rounded-xl overflow-hidden bg-black/40 border border-white/10 hover:border-ink-400/50 transition-all">
-            <img src="${ART_API}/t/${id}.jpg" alt="AuraNode #${id}" loading="lazy" decoding="async" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500">
-            <div class="px-2 py-1 font-mono text-[10px] sm:text-[11px] text-gray-300">#${id}</div>
-          </a>`).join('');
-      });
-    })();
-  </script>
-
-
-  <!-- PHONE MINT BAR: shown whenever the main mint button is off-screen -->
-  <div id="mint-bar" class="au au-mintbar hide">
-    <div class="t"><b class="js-supply">…</b> of 4,096 minted<div class="au-bar"><i class="js-supply-bar"></i></div></div>
-    <a class="au-pill au-pill-amber" href="https://opensea.io/collection/auranodes" target="_blank" rel="noopener noreferrer">Mint now <span class="au-chip"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
+<div class="milo-wl-container">
+  <div class="milo-wl-title">MiloPunks Checker</div>
+  <div class="milo-wl-subtitle">Paste your Base wallet address to check your mint tier</div>
+  
+  <div class="milo-input-group">
+    <input type="text" id="walletInput" class="milo-wl-input" placeholder="0x1234...abcd" autocomplete="off">
+    <button onclick="checkMiloWhitelist()" class="milo-wl-btn">CHECK WALLET</button>
   </div>
 
+  <div id="resultBox" class="milo-result-box"></div>
+</div>
+
 <script>
-    // Interactive Fluid Ambient Canvas
-    const canvas = document.getElementById('ambient-canvas') || document.createElement('canvas');   // no ambient layer on the new home
-    const ctx = canvas.getContext('2d');
-    let width, height;
-    let particles = [];
+  // ==========================================
+  // 1. DÁN DANH SÁCH VÍ CỦA BẠN VÀO ĐÂY
+  // Lưu ý: Mỗi ví nằm trong dấu nháy kép "", cách nhau bởi dấu phẩy ,
+  // ==========================================
+  
+  const gtdWallets = [
+    "0x1111111111111111111111111111111111111111",
+    "0x2222222222222222222222222222222222222222"
+  ];
 
-    function resizeCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+  const fcfsWallets = [
+    "0x3333333333333333333333333333333333333333",
+    "0x4444444444444444444444444444444444444444"
+  ];
 
-    class Particle {
-      constructor() {
-        this.reset();
-      }
-      reset() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.size = Math.random() * 2 + 0.5;
-        this.vx = (Math.random() - 0.5) * 0.4;
-        this.vy = (Math.random() - 0.5) * 0.4;
-        this.alpha = Math.random() * 0.4 + 0.1;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
-          this.reset();
-        }
-      }
-      draw() {
-        ctx.fillStyle = `rgba(167, 139, 250, ${this.alpha})`;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
+  // ==========================================
+  // 2. XỬ LÝ KIỂM TRA (KHÔNG CẦN SỬA PHẦN NÀY)
+  // ==========================================
+  const gtdSet = new Set(gtdWallets.map(addr => addr.trim().toLowerCase()));
+  const fcfsSet = new Set(fcfsWallets.map(addr => addr.trim().toLowerCase()));
+
+  function checkMiloWhitelist() {
+    const input = document.getElementById('walletInput').value.trim().toLowerCase();
+    const resultBox = document.getElementById('resultBox');
+    
+    resultBox.style.display = 'block';
+    resultBox.className = 'milo-result-box';
+
+    if (!input || !input.startsWith('0x') || input.length !== 42) {
+      resultBox.classList.add('result-none');
+      resultBox.innerHTML = '⚠️ Please enter a valid Base (EVM) wallet address starting with 0x.';
+      return;
     }
 
-    for (let i = 0; i < 45; i++) {
-      particles.push(new Particle());
+    if (gtdSet.has(input)) {
+      const tweetText = encodeURIComponent("I'm officially on the GTD Whitelist for @MiloPunks on @base! 🟦👾 Ready to mint!");
+      resultBox.classList.add('result-gtd');
+      resultBox.innerHTML = `
+        <strong>🎉 CONGRATS! YOU ARE GTD!</strong><br>
+        Your wallet is guaranteed for the GTD Phase.<br>
+        <a href="https://twitter.com{tweetText}" target="_blank" class="milo-share-btn">𝕏 Share on X</a>
+      `;
+    } else if (fcfsSet.has(input)) {
+      const tweetText = encodeURIComponent("I secured an FCFS spot for @MiloPunks on @base! 🟦⚡ See you at mint!");
+      resultBox.classList.add('result-fcfs');
+      resultBox.innerHTML = `
+        <strong>⚡ YOU ARE ON FCFS LIST!</strong><br>
+        Be ready on time — First Come, First Served.<br>
+        <a href="https://twitter.com{tweetText}" target="_blank" class="milo-share-btn">𝕏 Share on X</a>
+      `;
+    } else {
+      resultBox.classList.add('result-none');
+      resultBox.innerHTML = `
+        <strong>❌ NOT ON WHITELIST</strong><br>
+        This wallet is not in GTD or FCFS. Join us in the Public Mint phase!
+      `;
     }
+  }
+</script>
 
-    function animateParticles() {
-      ctx.clearRect(0, 0, width, height);
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
-      if (!STILL) requestAnimationFrame(animateParticles);   // one still frame when motion is turned off
-    }
-    const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (canvas.isConnected) animateParticles();
-
-    // Lucide Icons initialization
-    lucide.createIcons();
-  </script>
-
-  <script>
-    // Live supply from the art worker (one small request, no wallet library):
-    // fills .js-supply / .js-supply-bar everywhere and announces it for tiers etc.
-    const ART_API = 'https://auranodes-art.lifenodes.workers.dev';
-    let SUPPLY = null;
-    async function fetchLiveSupply() {
-      try {
-        const d = await (await fetch(`${ART_API}/api/supply`)).json();
-        SUPPLY = d;
-        document.querySelectorAll('.js-supply').forEach((el) => (el.textContent = d.minted.toLocaleString('en-US')));
-        const pct = Math.min(100, Math.max(2, (d.minted / d.max) * 100));
-        document.querySelectorAll('.js-supply-bar').forEach((el) => (el.style.width = pct + '%'));
-        document.dispatchEvent(new CustomEvent('supply', { detail: d }));
-      } catch (err) { console.warn('supply fetch error', err); }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      fetchLiveSupply();
-      setInterval(fetchLiveSupply, 20000);
-      lucide.createIcons();
-
-      // mobile menu
-      const toggle = document.getElementById('nav-toggle'), menu = document.getElementById('nav-menu');
-      toggle?.addEventListener('click', () => {
-        const open = menu.classList.toggle('hidden') === false;
-        toggle.setAttribute('aria-expanded', String(open));
-      });
-      menu?.addEventListener('click', (e) => { if (e.target.closest('a')) menu.classList.add('hidden'); });
-
-      // active nav item: the page, or on the home page the section in view
-      const mark = (key) => document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
-      const page = document.body.dataset.page;
-      if (page !== 'home') mark(page);
-      else {
-        const ids = ['mint', 'aftermint'].map((id) => document.getElementById(id)).filter(Boolean);
-        const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && mark(e.target.id)), { rootMargin: '-45% 0px -50% 0px' });
-        ids.forEach((el) => io.observe(el));
-      }
-
-      // mobile mint bar: hidden while the real mint button is on screen
-      const bar = document.getElementById('mint-bar'), main = document.getElementById('main-mint-btn');
-      if (bar && main) new IntersectionObserver(([e]) => bar.classList.toggle('hide', e.isIntersecting)).observe(main);
-      else if (bar) {
-        const onScroll = () => bar.classList.toggle('hide', window.scrollY < 240);
-        onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-      }
-    });
-  </script>
-
-  <!-- NODE DATA (assets/nodes/catalog.json, generated by scripts/build_catalog.py from the final collection) -->
-  <script>
-    const TIER_BADGE = {
-      Genesis: 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm',
-      Oracle: 'bg-pink-500/20 text-pink-300 border-pink-500/40 shadow-sm',
-      Sentinel: 'bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-sm',
-      Validator: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-      Relay: 'bg-white/10 text-gray-300 border-white/15'
-    };
-    const TIER_TEXT = { Genesis: 'text-amber-300', Oracle: 'text-pink-300', Sentinel: 'text-purple-300', Validator: 'text-cyan-300', Relay: 'text-gray-300' };
-    const TIER_GLOW = { Genesis: 'rgba(251,191,36,0.40)', Oracle: 'rgba(244,114,182,0.42)', Sentinel: 'rgba(168,85,247,0.45)', Validator: 'rgba(0,242,254,0.38)', Relay: 'rgba(112,56,255,0.40)' };
-    const slug = s => s.toLowerCase().replace(/\s+/g, '-');
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    let CATALOG = null, NODES = [], specimens = [], currentIndex = -1;
-    let currentSelectedShape = null, activeFilter = 'all', searchQuery = '';
-    const isLocked = n => n.teaser && !n.flexTeaser;
-    const findNode = name => NODES.find(n => n.node === name);
-
-    // ---------- Hero viewer ----------
-    function buildHero() {
-      specimens = CATALOG.hero.map(findNode).filter(Boolean);
-      document.getElementById('hero-thumbs').innerHTML = specimens.map((n, i) => `
-        <button onclick="selectNode(${i})" id="node-btn-${i}"
-                class="node-tab group relative rounded-xl p-1 bg-white/[0.03] hover:bg-ink-500/20 border-2 border-transparent hover:border-white/20 transition-all text-left flex flex-col gap-1">
-          <div class="w-full aspect-square rounded-lg overflow-hidden relative bg-black">
-            <img src="${n.poster}" alt="${esc(n.node)} · ${n.supply} pcs" ${n.teaser ? 'style="filter: blur(8px) opacity(0.35); transform: scale(1.15);"' : ''} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
-            ${n.teaser ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="px-1 py-0.5 rounded bg-black/75 border border-ink-500/50 text-[8px] font-mono font-bold text-purple-300 flex items-center gap-0.5"><i data-lucide="eye-off" class="w-2.5 h-2.5"></i><span>30%</span></span></div>` : ''}
-          </div>
-          <div class="px-1 flex flex-col sm:flex-row justify-between sm:items-center gap-0.5 min-w-0 w-full overflow-hidden">
-            <span class="text-[11px] font-mono font-bold text-gray-300">${n.supply} pcs</span>
-            <span class="text-[9px] font-mono ${TIER_TEXT[n.tier]} truncate">${esc(n.node)}</span>
-          </div>
-        </button>`).join('');
-      selectNode(0);
-    }
-
-    function selectNode(index) {
-      if (index === currentIndex || !specimens[index]) return;
-      const first = currentIndex < 0;
-      currentIndex = index;
-      const n = specimens[index];
-      document.querySelectorAll('.node-tab').forEach((btn, i) => {
-        btn.classList.toggle('border-ink-400', i === index);
-        btn.classList.toggle('shadow-ink-pill', i === index);
-        btn.classList.toggle('border-transparent', i !== index);
-      });
-      const video = document.getElementById('node-video');
-      video.style.opacity = first ? '1' : '0.3';
-      setTimeout(() => {
-        document.getElementById('video-source').src = n.mp4;
-        document.getElementById('fallback-img').src = n.poster;
-        video.poster = n.poster;
-        const overlay = document.getElementById('hero-classified-overlay');
-        video.style.filter = n.teaser ? 'blur(24px) opacity(0.30)' : '';
-        video.style.transform = n.teaser ? 'scale(1.12)' : '';
-        overlay.classList.toggle('hidden', !n.teaser);
-        video.load(); video.play().catch(() => {});
-        video.style.opacity = '1';
-        document.getElementById('hud-id').textContent = `${n.tier} · ${n.supply} pcs`;
-        document.getElementById('hud-archetype').textContent = n.node;
-        document.getElementById('hud-motion').textContent = n.teaser ? 'Aura · Classified' : `Aura · ${n.sample.aura}`;
-        document.getElementById('hud-layers').textContent = `${n.sample.layers} Layers`;
-        document.getElementById('stage-glow').style.backgroundColor = TIER_GLOW[n.tier];
-        lucide.createIcons();
-      }, first ? 0 : 200);
-    }
-
-
-    // ---------- Node Cube (hero) + Aura Room ----------
-    const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1em;height:1em"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
-    const pauseOffscreen = (el) => {
-      const vids = [...el.querySelectorAll('video')];
-      new IntersectionObserver(([e]) => vids.forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.05 }).observe(el);
-    };
-    // Videos start as data-src and load when they come into view (and pause when they
-    // leave), so the room never downloads the variant that isn't shown.
-    const lazyVideos = (videos) => {
-      const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
-        if (isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
-      }), { rootMargin: '0px 200px', threshold: 0.01 });
-      videos.forEach((v) => io.observe(v));
-    };
-    function buildAuraRoom() {
-      const byName = Object.fromEntries(NODES.map(n => [n.node, n]));
-      const WALLS = { left: ['Lissa', 'Hilbert', 'Holo'], back: ['Ink', 'Apex', 'Kraken'], right: ['Spiro Orb', 'Torus Knot', 'Particles'] };
-      const LORE = 'Every <span>node</span> has an <span>aura</span> · 4,096 loops of light on <span>Ink</span> · Genesis · Oracle · Sentinel · Validator · Relay · every aura revealed on mint · ';
-      const narrow = matchMedia('(max-width: 767px)');
-      const vid = (n) => `<video data-src="${n.mp4}" poster="${n.poster}" loop muted playsinline preload="none"></video>`;
-      const renderMedia = () => {
-        for (const [wall, list] of Object.entries(WALLS)) {
-          const el = document.querySelector(`#aura-room-box [data-wall="${wall}"]`);
-          const xs = wall === 'back' ? ['8%', '37%', '72%'] : ['10%', '40%', '70%'];
-          el.innerHTML = `<div class="ar-lane"><div class="ar-run">${LORE.repeat(6)}</div></div>` + list.map((k, i) => {
-            const n = byName[k]; if (!n) return '';
-            return `<div class="ar-screen${wall === 'back' && i === 1 ? ' ar-big' : ''}" style="left:${xs[i]}">${narrow.matches ? '' : vid(n)}<label>${esc(n.node)}</label></div>`;
-          }).join('');
-        }
-        document.getElementById('aura-room-flat').innerHTML = Object.values(WALLS).flat().map((k) => {
-          const n = byName[k]; if (!n) return '';
-          return `<div class="ar-card">${narrow.matches ? vid(n) : ''}<label>${esc(n.node)}</label></div>`;
-        }).join('');
-        lazyVideos(document.querySelectorAll(narrow.matches ? '#aura-room-flat video' : '#aura-room-box video'));
-      };
-      renderMedia();
-      narrow.addEventListener('change', () => { renderMedia(); layout(); });
-      document.getElementById('aura-room-flat-run').innerHTML = LORE.repeat(6);
-      document.getElementById('aura-room-ceil').innerHTML = [0.1, 0.28, 0.46].map(f => `<i style="left:${f * 50}%;right:${f * 50}%;top:${f * 70}%;bottom:${f * 30}%"></i>`).join('');
-      const stage = document.getElementById('aura-room-stage'), box = document.getElementById('aura-room-box');
-      const layout = () => {
-        const W = stage.clientWidth, H = stage.clientHeight, D = W * 0.9;
-        for (const el of [stage, box]) { el.style.setProperty('--W', W + 'px'); el.style.setProperty('--H', H + 'px'); el.style.setProperty('--D', D + 'px'); }
-        box.querySelector('[data-wall="left"]').style.setProperty('--off', '0px');      // text flows left -> back -> right around the corners
-        box.querySelector('[data-wall="back"]').style.setProperty('--off', D + 'px');
-        box.querySelector('[data-wall="right"]').style.setProperty('--off', (D + W) + 'px');
-        const measure = (target) => {   // width of one copy of the line, in the target's font (works while the target is hidden)
-      const probe = document.createElement('span'); probe.className = 'ar-run';
-      const cs = getComputedStyle(target);
-      probe.style.cssText = `position:absolute;visibility:hidden;animation:none;margin:0;left:-99999px;font-size:${cs.fontSize};letter-spacing:${cs.letterSpacing}`;
-      probe.innerHTML = LORE; document.body.appendChild(probe); const w = probe.getBoundingClientRect().width; probe.remove(); return w;
-    };
-    const tw = measure(box.querySelector('.ar-run') || box.querySelector('.ar-lane'));
-    box.style.setProperty('--tw', tw + 'px'); box.style.setProperty('--dur', (tw / 70) + 's');
-    const flatRun = document.getElementById('aura-room-flat-run'); const twFlat = measure(flatRun);
-    flatRun.style.setProperty('--tw', twFlat + 'px'); flatRun.style.setProperty('--dur', (twFlat / 60) + 's');
-      };
-      layout(); document.fonts.ready.then(layout); window.addEventListener('resize', layout);
-    }
-
-
-    // ---------- Network tiers ----------
-    function renderTiers() {
-      const tiers = [...CATALOG.tiers].reverse();   // Relay (common) -> Genesis (rarest)
-      document.getElementById('tier-ladder').innerHTML = tiers.map((t, i) => `
-        <div role="button" tabindex="0" onclick="showTier('${t.tier}')" onkeydown="if(event.key==='Enter')showTier('${t.tier}')" title="Show ${t.tier} nodes in the codex"
-             class="glass-panel glass-panel-interactive rounded-2xl p-4 flex flex-col gap-3 items-start cursor-pointer hover:border-ink-400/60">
-          <div class="flex items-center gap-3">
-            <span class="relative flex w-[22px] h-[22px] rounded-full" style="background:${t.color}; box-shadow:0 0 ${10 + i * 6}px ${t.color};"></span>
-            <div>
-              <div class="font-display font-bold text-white text-lg leading-none">${t.tier}</div>
-              <div class="text-[10px] font-mono text-gray-400 mt-1">${t.supply} per node · ${t.nodes.length} node${t.nodes.length > 1 ? 's' : ''}</div>
-            </div>
-          </div>
-          <div class="font-display text-2xl font-bold" style="color:${t.color}">${t.tokens.toLocaleString()} <span class="text-xs font-mono text-gray-400">· ${(t.tokens / CATALOG.total * 100).toFixed(1)}%</span></div>
-          ${(() => { const live = SUPPLY?.tiers?.find((x) => x.tier === t.tier); return live ? `<div class="w-full"><div class="flex justify-between text-[11px] font-mono mb-1"><span class="text-emerald-300">${live.left === 0 ? 'All minted' : `${live.left.toLocaleString('en-US')} left to mint`}</span><span class="text-gray-500">${Math.round((1 - live.left / live.total) * 100)}%</span></div><div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:${(1 - live.left / live.total) * 100}%;background:${t.color}"></div></div></div>` : ''; })()}
-          <p class="text-[11px] text-gray-400 leading-relaxed">${esc(t.role)}</p>
-          <span class="text-[10px] font-mono text-ink-300 mt-auto">View ${t.nodes.length} node${t.nodes.length > 1 ? 's' : ''} in the Codex →</span>
-        </div>`).join('');
-    }
-    function showTier(tier) {
-      if (!document.getElementById('codex-grid')) { location.href = `/network?tier=${encodeURIComponent(tier)}`; return; }
-      searchQuery = ''; const box = document.getElementById('codex-search'); if (box) box.value = '';
-      filterCodex(tier);
-      document.getElementById('node-codex').scrollIntoView({ behavior: 'smooth' });
-    }
-    function jumpToNode(name) {
-      if (!document.getElementById('codex-grid')) { location.href = `/network?q=${encodeURIComponent(name)}`; return; }
-      searchQuery = name; activeFilter = 'all';
-      const box = document.getElementById('codex-search'); if (box) box.value = name;
-      renderTierFilters(); renderCodex();
-      document.getElementById('node-codex').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    // ---------- Node codex ----------
-    function renderTierFilters() {
-      const btn = (key, label, cls) => `<button data-tier="${key}" onclick="filterCodex('${key}')" class="codex-filter px-3 py-1.5 rounded-lg transition-all ${activeFilter === key ? 'bg-ink-500 text-white font-semibold' : 'bg-white/5 hover:bg-white/10 hover:text-white ' + cls}">${label}</button>`;
-      document.getElementById('tier-filters').innerHTML = btn('all', `All (${NODES.length})`, 'text-gray-300') +
-        CATALOG.tiers.map(t => btn(t.tier, `${t.tier} (${t.nodes.length})`, TIER_TEXT[t.tier])).join('');
-    }
-    function filterCodex(tier) { activeFilter = tier; renderTierFilters(); renderCodex(); }
-    function handleSearch(q) { searchQuery = q; renderCodex(); }
-
-    function renderCodex() {
-      const grid = document.getElementById('codex-grid');
-      const q = searchQuery.trim().toLowerCase();
-      const list = NODES.filter(n => {
-        const hay = [n.node, n.tier, ...(n.teaser ? [] : [n.aura, ...n.motions.map(a => a.name)])].join(' ').toLowerCase();
-        return (!q || hay.includes(q)) && (activeFilter === 'all' || n.tier === activeFilter);
-      });
-      if (!list.length) { grid.innerHTML = '<div class="col-span-full py-12 text-center font-mono text-sm text-gray-400">No node matches your search.</div>'; return; }
-      grid.innerHTML = list.map(n => {
-        const locked = isLocked(n);
-        return `
-          <div ${locked ? 'title="Classified · revealed at launch"' : `role="button" tabindex="0" onclick="openShareModal('${esc(n.node)}')" onkeydown="if(event.key==='Enter')openShareModal('${esc(n.node)}')"`}
-               class="glass-panel ${locked ? '' : 'glass-panel-interactive cursor-pointer hover:border-ink-400/60'} rounded-2xl p-2 sm:p-2.5 flex flex-col gap-2 group transition-all">
-            <div class="aspect-square w-full rounded-xl overflow-hidden bg-black/80 relative border border-white/10" style="contain: paint; isolation: isolate;">
-              <video src="${n.mp4}" poster="${n.thumb || n.poster}" loop muted playsinline preload="none"
-                ${n.teaser ? 'style="filter: blur(24px) opacity(0.30); transform: scale(1.12);"' : ''}
-                onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></video>
-              ${n.teaser ? `<div class="absolute inset-0 flex flex-col items-center justify-center p-2 text-center pointer-events-none z-10 bg-black/40 backdrop-blur-[3px]">
-                <i data-lucide="eye-off" class="w-4 h-4 text-ink-cyan mb-1"></i><span class="text-[9px] font-mono font-bold tracking-wider uppercase text-ink-cyan">Classified</span></div>` : ''}
-              <span class="absolute top-1.5 right-1.5 z-20 px-1.5 py-0.5 rounded-md border text-[9px] font-mono font-semibold backdrop-blur-md ${TIER_BADGE[n.tier]}">${n.tier}<span class="hidden sm:inline"> · ${n.supply}</span></span>
-            </div>
-            <div class="flex items-center justify-between gap-1 px-0.5">
-              <h4 class="font-display font-bold text-white text-xs sm:text-sm tracking-wide truncate">${esc(n.node)}</h4>
-              ${locked ? '<i data-lucide="lock" class="w-3.5 h-3.5 text-gray-500 flex-shrink-0"></i>'
-                       : '<span class="hidden sm:inline text-[10px] font-mono text-ink-300 flex-shrink-0 opacity-70 group-hover:opacity-100">Open ↗</span>'}
-            </div>
-          </div>`;
-      }).join('');
-      lucide.createIcons();
-    }
-
-    // ---------- Share on X ----------
-    const TWEET = "repeat after me @inkednodes = one more reason to bridge to @inkonchain\n\nhttps://auranodes.ink";
-    function openShareModal(name) {
-      const n = findNode(name);
-      if (!n || isLocked(n)) return;
-      currentSelectedShape = n;
-      document.getElementById('modal-shape-title').textContent = n.node;
-      document.getElementById('modal-tier-badge').textContent = `${n.tier} · ${n.supply} pcs`;
-      document.getElementById('modal-subline').textContent = `${n.tier} · ${n.supply} pcs · ${n.rarityPct}% of the collection`;
-      const chips = [`<span class="px-2 py-0.5 rounded-md bg-ink-500/20 border border-ink-400/40 text-[11px] font-mono text-ink-cyan">Aura · ${esc(n.aura)}</span>`]
-        .concat(n.motions.length > 1 ? n.motions.map(m => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-mono text-gray-300">${esc(m.name)}</span>`) : [])
-        .concat([`<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-mono text-gray-400">${n.layers[0]}–${n.layers[1]} layers</span>`]);
-      document.getElementById('modal-details').innerHTML = `<p class="text-sm text-gray-300 leading-relaxed">${esc(n.blurb)}</p><div class="flex flex-wrap gap-1.5">${chips.join('')}</div>`;
-      const vid = document.getElementById('modal-video');
-      vid.src = n.mp4; vid.poster = n.poster;
-      vid.style.filter = n.teaser ? 'blur(24px) opacity(0.30)' : '';
-      vid.style.transform = n.teaser ? 'scale(1.12)' : '';
-      document.getElementById('modal-classified-overlay').classList.toggle('hidden', !n.teaser);
-      vid.load(); vid.play().catch(() => {});
-      const modal = document.getElementById('share-modal');
-      modal.classList.remove('hidden');
-      requestAnimationFrame(() => { modal.classList.remove('opacity-0', 'pointer-events-none'); modal.classList.add('opacity-100'); });
-      lucide.createIcons();
-    }
-    function openShareModalForCurrentHero() { const n = specimens[currentIndex]; openShareModal(n && !isLocked(n) ? n.node : 'Ink'); }
-    function closeShareModal() {
-      const modal = document.getElementById('share-modal');
-      modal.classList.add('opacity-0', 'pointer-events-none'); modal.classList.remove('opacity-100');
-      setTimeout(() => modal.classList.add('hidden'), 300);
-      document.getElementById('modal-video').pause();
-    }
-    function randomizeAura() { const pool = NODES.filter(n => !isLocked(n)); openShareModal(pool[Math.floor(Math.random() * pool.length)].node); }
-    function copyTweetText() {
-      navigator.clipboard.writeText(TWEET).then(() => {
-        const btn = document.getElementById('btn-copy-text');
-        btn.textContent = "Copied to Clipboard! ✓";
-        setTimeout(() => { btn.textContent = "Copy Text Only"; }, 2500);
-      });
-    }
-    function executeShareOnX() {
-      if (!currentSelectedShape) return;
-      const link = document.createElement('a');
-      link.href = currentSelectedShape.mp4;
-      link.download = `auranode_${slug(currentSelectedShape.node)}.mp4`;
-      document.body.appendChild(link); link.click(); document.body.removeChild(link);
-      navigator.clipboard.writeText(TWEET).catch(() => {});
-      window.open(`https://x.com/intent/post?text=${encodeURIComponent(TWEET)}`, '_blank');
-      const btn = document.getElementById('btn-copy-text');
-      if (btn) btn.textContent = "Video Downloaded! ✓";
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        CATALOG = await (await fetch('./assets/nodes/catalog.json')).json();
-        NODES = CATALOG.nodes;
-        const has = (id) => document.getElementById(id);
-        if (has('aura-room-box')) buildAuraRoom();
-        if (has('tier-ladder')) { renderTiers(); document.addEventListener('supply', renderTiers); }
-        if (has('codex-grid')) {
-          const q = new URLSearchParams(location.search);   // /codex?tier=Oracle or /codex?q=Ink
-          if (q.get('tier') && CATALOG.tiers.some((t) => t.tier === q.get('tier'))) activeFilter = q.get('tier');
-          if (q.get('q')) { searchQuery = q.get('q'); const box = has('codex-search'); if (box) box.value = searchQuery; }
-          renderTierFilters(); renderCodex();
-        }
-        lucide.createIcons();
-      } catch (e) { console.warn('catalog load failed', e); }
-    });
-  </script>
-
-  <script src="https://www.auranodes.ink/assets/listen/engine.js?v=76618cd5"></script>
-  <script src="https://www.auranodes.ink/assets/aura-home.js"></script>
 </body>
 </html>
